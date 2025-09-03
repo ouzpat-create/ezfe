@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Énigme sécurisée</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #111;
+      color: #eee;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      text-align: center;
+      margin: 0;
+    }
+    input, button {
+      padding: 10px;
+      margin: 8px;
+      border-radius: 6px;
+      border: none;
+      font-size: 1rem;
+    }
+    button { cursor: pointer; }
+    #message {
+      margin-top: 18px;
+      font-size: 1.1rem;
+      color: #8ff08f;
+      display: none;
+      max-width: 640px;
+      word-wrap: break-word;
+    }
+    #secretImg {
+      margin-top: 20px;
+      max-width: 300px;  /* 👈 image plus petite */
+      display: none;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Entre le mot de passe</h1>
+  <input id="password" type="password" placeholder="Mot de passe" autocomplete="off">
+  <button id="okBtn" type="button">Valider</button>
+
+  <img id="secretImg" src="GNmTuGQX0AAB2GO.jpg" alt="Image secrète">
+  <p id="message" aria-live="polite"></p>
+
+  <script>
+    // SHA-256 du mot de passe "WILSON NEAL" (en MAJUSCULES)
+    const correctPasswordHash = "43d8379a2cd958012c876344bbe14979ea940c8ed251438926ac975c50efd5e3";
+
+    // calcule SHA-256 (hex) d'une chaîne
+    async function sha256Hex(str) {
+      const data = new TextEncoder().encode(str);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map(b => b.toString(16).padStart(2,'0')).join('');
+    }
+
+    async function checkPassword() {
+      const raw = document.getElementById('password').value || "";
+      const normalized = raw.trim().toUpperCase();
+      const hash = await sha256Hex(normalized);
+      if (hash === correctPasswordHash) {
+        document.getElementById('secretImg').style.display = 'block';
+        const msgEl = document.getElementById('message');
+        msgEl.textContent = "AHAHHAHA tu as perdu ton temps mon NOM est sous une des tables depuis le débbbbuuuuuuttttt !!!!!!!! 😂😂😂😂😂😂😂😂😂😂😂";
+        msgEl.style.display = 'block';
+      } else {
+        alert('Mot de passe incorrect !');
+      }
+    }
+
+    // interactions
+    document.getElementById('okBtn').addEventListener('click', checkPassword);
+    document.getElementById('password').addEventListener('keyup', function(e){
+      if (e.key === 'Enter') checkPassword();
+    });
+
+    // autofocus
+    document.getElementById('password').focus();
+  </script>
+</body>
+</html>
